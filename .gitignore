@@ -1,0 +1,18 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Generated data - rebuild with: python -m core.ingest && python -m core.embed
+data/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
