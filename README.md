@@ -4,9 +4,26 @@
 ![Streamlit](https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![FAISS](https://img.shields.io/badge/Vector%20Search-FAISS-00A98F)
 ![Ollama](https://img.shields.io/badge/LLM-Ollama%20(llama3.2)-black)
-![License](https://img.shields.io/badge/License-MIT-green)
+![License](https://img.shields.io/badge/License-Not%20Specified-lightgrey)
 
 > A fully **local** Retrieval-Augmented Generation (RAG) system that ingests live news, embeds it into a vector index, and answers questions with cited sources — **no API keys, no cloud, no data leaving your machine.**
+
+---
+
+## 📑 Table of Contents
+
+- [Overview](#-overview)
+- [Highlights](#-highlights)
+- [Demo](#-demo)
+- [Architecture](#️-architecture)
+- [Features](#-features)
+- [Tech Stack](#️-tech-stack)
+- [Setup](#-setup)
+- [Usage](#️-usage)
+- [Design Notes](#-design-notes)
+- [Known Gaps](#-known-gaps)
+- [Project Structure](#-project-structure)
+- [Author](#-author)
 
 ---
 
@@ -15,6 +32,25 @@
 RAG'n'Roll pulls recent news from RSS feeds, builds a searchable vector index, and uses a **local LLM (via Ollama)** to answer questions grounded *only* in the retrieved articles — every answer cites its sources, and the model is explicitly guarded against hallucinating or faking "today's" news.
 
 Everything runs locally: embeddings via `sentence-transformers`, vector search via **FAISS**, and generation via **Ollama (llama3.2)**. No paid APIs.
+
+---
+
+## ✨ Highlights
+
+- Built a complete local RAG pipeline from scratch — ingestion, chunking, embedding, vector search, grounded generation, and citation — with no managed vector DB and no hosted LLM API.
+- Designed a **freshness guard**: when a query asks about "today" or "latest" news but none of the retrieved chunks carry a publication date, the system prompt is dynamically amended to force the model to disclaim rather than guess. A deliberate defense against a specific, realistic failure mode of RAG systems.
+- Audited the project's own evaluation code and found it wasn't actually testing what it claimed to — the scoring script scored the first five chunks in corpus order instead of the retriever's actual output. Documented the gap and the exact fix rather than leaving a misleading metric in place.
+- One-click index rebuild from the UI (re-ingest → re-embed) with per-step failure reporting, so the news snapshot can be refreshed without touching the command line.
+
+---
+
+## 🎥 Demo
+
+*A screenshot of the Streamlit UI — a question, its cited answer, and the source list with relevance scores — would sell this project in about two seconds to anyone opening the repo. Worth adding before you share this one with recruiters.*
+
+```
+![RAG'n'Roll UI](docs/demo_screenshot.png)
+```
 
 ---
 
@@ -154,15 +190,15 @@ ragnroll/
 ├── core/
 │   ├── __init__.py
 │   ├── ingest.py       # RSS fetch + article extraction
-│   ├── db.py           # SQLite schema and connection
-│   ├── chunk.py        # character-based chunking
-│   ├── embed.py        # MiniLM embeddings → FAISS index
-│   ├── retrieve.py     # query embedding + top-k search
-│   ├── rag.py          # grounded prompt + Ollama call
-│   └── eval.py         # precision_at_k helper (unused)
+│   ├── db.py            # SQLite schema and connection
+│   ├── chunk.py         # character-based chunking
+│   ├── embed.py         # MiniLM embeddings → FAISS index
+│   ├── retrieve.py      # query embedding + top-k search
+│   ├── rag.py            # grounded prompt + Ollama call
+│   └── eval.py            # precision_at_k helper (unused)
 ├── eval/
 │   └── precision.py    # standalone scoring script
-├── data/               # generated index/db (gitignored — rebuild locally)
+├── data/                # generated index/db (gitignored — rebuild locally)
 ├── requirements.txt
 └── README.md
 ```
